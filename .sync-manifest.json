@@ -1,6 +1,6 @@
 {
   "source": "Bud-Fox/.github",
-  "source_commit": "cc47f9a11abbcd5868128e878c4e46d735a4a98a",
+  "source_commit": "ece6788410c2e19f8625b72261f3bc70900309c9",
   "pr_branch_prefix": "sync/agent-contract-",
   "paths": {
     ".claude/hooks/README.md": {
@@ -145,7 +145,7 @@
     },
     "scripts/preflight.sh": {
       "lane": "pr",
-      "sha256": "dc0d165d8ddf8386daaf094a9462c214879c6162bd51d56b37e62d6fbb212d04"
+      "sha256": "cc3f46f4d07854722e0f240f05554e69279e7538b7eec2a9d67bdc0d8d53633c"
     },
     "scripts/vendor-skills.sh": {
       "lane": "pr",
