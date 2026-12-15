@@ -843,11 +843,28 @@ else
   # classified below: a module this repository DECLARES is missing because the
   # machine lacks it (environment, skip); a module declared nowhere is missing
   # because it was never written (the author's defect, fail).
+  # In CI the suite streams into the job log as it runs, one line per test
+  # (-v), so a long run shows progress and a slow test shows its timestamp;
+  # the whole output is still kept in $WORK/tests for the verdict below.
+  # Found 2026-12-14: with the output only in a temp file, an 18-minute
+  # outcrop run printed nothing and read as a hang. Locally (pre-push hook)
+  # it stays quiet (-q), as before.
+  run_pytest() {
+    if [ -n "${GITHUB_ACTIONS:-}" ]; then
+      echo "       pytest started $(date -u +%H:%M:%SZ) (streaming)"
+      # shellcheck disable=SC2086  # PREFLIGHT_PYTEST_ARGS is a word list
+      PYTHONUNBUFFERED=1 "$PY" -m pytest -v $TO $PREFLIGHT_PYTEST_ARGS 2>&1 \
+        | tee "$WORK/tests" | sed -u 's/^/       | /'
+      return "${PIPESTATUS[0]}"
+    fi
+    # shellcheck disable=SC2086
+    "$PY" -m pytest -q $TO $PREFLIGHT_PYTEST_ARGS >"$WORK/tests" 2>&1
+  }
   if "$PY" -m pytest --collect-only -q $PREFLIGHT_PYTEST_ARGS >"$WORK/collect" 2>&1; then
     TO=""; pymod pytest_timeout && TO="--timeout=120"
     [ -n "$PREFLIGHT_PYTEST_ARGS" ] && echo "       (.preflight.conf: $PREFLIGHT_PYTEST_ARGS)"
-    if "$PY" -m pytest -q $TO $PREFLIGHT_PYTEST_ARGS >"$WORK/tests" 2>&1; then
-      ok "$(tail -1 "$WORK/tests" | tr -d '\n')"
+    if run_pytest; then
+      ok "$(tail -1 "$WORK/tests" | tr -d '=\n' | sed 's/^ *//; s/ *$//')"
     else
       RC=$?
       # Exit 5 is "no tests ran" - an empty suite, not a failing one. Owner
