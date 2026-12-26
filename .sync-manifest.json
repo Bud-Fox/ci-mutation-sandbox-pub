@@ -1,6 +1,6 @@
 {
   "source": "Bud-Fox/.github",
-  "source_commit": "5b3930354c6d77425003660182d9bea6119bc039",
+  "source_commit": "3238eb9c8aed0564e8a06465d3dcaf01606bcb7b",
   "pr_branch_prefix": "sync/agent-contract-",
   "paths": {
     ".claude/hooks/README.md": {
